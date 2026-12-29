@@ -2,7 +2,8 @@
    Scrolling through the pinned section moves a camera forward. The illustration
    breaks into rectangular frames at different depths, the camera flies through
    them, a dark frame from behind the bulb zooms in until it fills the screen, and
-   the circles grow and swing out of the vanishing point. */
+   the circles grow and swing out of the vanishing point.
+   The dark frame is optional: light.html leaves out .idea__dark. */
 (() => {
   'use strict';
 
@@ -40,7 +41,7 @@
   const pin = section.querySelector('.idea__pin');
   const illustration = section.querySelector('.idea__illustration');
   const framesEl = section.querySelector('.idea__frames');
-  const dark = section.querySelector('.idea__dark');
+  const dark = section.querySelector('.idea__dark'); // null in the light variation
   const final = section.querySelector('.idea__final');
   const [halo, coral, blush, core, ring, title] = final.children;
   const word = section.querySelector('.idea__title--possibilities');
@@ -128,7 +129,7 @@
     lightWord.setAttribute('aria-hidden', 'true');
     lightWord.append(copy);
     word.setAttribute('aria-label', text);
-    for (const target of [word, copy]) {
+    for (const target of dark ? [word, copy] : [word]) {
       target.replaceChildren(...[...text].map((char, i) => {
         const el = document.createElement('span');
         el.textContent = char;
@@ -181,6 +182,7 @@
   }
 
   function renderDark(p) {
+    if (!dark) return;
     const t = range(p, CONFIG.dark);
     const e = Math.pow(t, 1.25);
     // Starts smaller than the red band, so it is fully hidden behind it.
@@ -294,7 +296,7 @@
     const live = !reduced.matches;
     section.classList.toggle('is-live', live);
     if (live) {
-      word.after(lightWord);
+      if (dark) word.after(lightWord);
       measure();
       render(target(), 0);
       watcher.observe(section);
@@ -302,7 +304,7 @@
       watcher.disconnect();
       stop();
       lightWord.remove();
-      for (const el of [illustration, framesEl, word, dark, ...final.children, ...letters.map(l => l.el)]) el.removeAttribute('style');
+      for (const el of [illustration, framesEl, word, dark, ...final.children, ...letters.map(l => l.el)]) el?.removeAttribute('style');
     }
   }
 

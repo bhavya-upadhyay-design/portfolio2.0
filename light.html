@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bhavya Upadhyay, Product Designer</title>
+  <meta name="description" content="Bhavya Upadhyay, a product designer with a curiosity for people and systems.">
+  <link rel="icon" href="assets/logo.png">
+  <link rel="preload" href="assets/idea-texture.webp" as="image">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Light variation of index.html: same scene, no dark frame, light end frame -->
+  <main>
+    <!-- 1. Hero -->
+    <section class="hero" aria-label="Introduction">
+      <img class="hero__photo" src="assets/hero.png" alt="Bhavya cutting timber with a circular saw, wearing safety goggles and ear protection">
+      <div class="hero__shade hero__shade--top"></div>
+      <div class="hero__shade hero__shade--right"></div>
+      <div class="hero__shade hero__shade--left"></div>
+      <div class="hero__shade hero__shade--bottom"></div>
+      <img class="hero__glow" src="assets/glow.svg" alt="">
+
+      <nav class="nav" aria-label="Main">
+        <a class="nav__link" href="#work">Work</a>
+        <img class="nav__logo" src="assets/logo.png" alt="">
+        <a class="nav__link nav__link--wide" href="#playground">Playground</a>
+      </nav>
+
+      <div class="hero__intro">
+        <p class="hero__role">Product Designer</p>
+        <p class="hero__line">with a curiosity for people &amp; systems.</p>
+      </div>
+
+      <div class="hero__aside">
+        <img class="hero__squiggle" src="assets/squiggle.svg" alt="">
+        <img class="hero__squiggle-head" src="assets/squiggle-head.svg" alt="">
+        <p class="hero__note">A habitual tinkerer.</p>
+      </div>
+
+      <h1 class="hero__name">
+        <span>Bhavya</span>
+        <span class="hero__thumb"><img src="assets/work-preview.png" alt=""></span>
+        <span>Upadhyay</span>
+      </h1>
+      <p class="hero__now">Currently @Nutanix</p>
+    </section>
+
+    <!-- 2. Possibilities → turned into products (driven by idea.js) -->
+    <section class="idea idea--light" id="work" aria-label="Possibilities, turned into products">
+      <div class="idea__pin">
+        <div class="idea__stage">
+
+          <div class="idea__final">
+            <img class="orb orb--halo" src="assets/product-light-halo.svg" alt="">
+            <img class="orb orb--coral" src="assets/product-light-circle-coral.webp" alt="">
+            <img class="orb orb--blush" src="assets/product-light-circle-blush.webp" alt="">
+            <img class="orb orb--core" src="assets/product-core.svg" alt="">
+            <img class="orb orb--ring" src="assets/product-light-ring.svg" alt="">
+            <h2 class="idea__title idea__title--products">turned into products</h2>
+          </div>
+
+          <div class="idea__illustration">
+            <div class="idea__band"></div>
+            <img class="idea__bulb" src="assets/bulb.svg" alt="A light bulb">
+          </div>
+          <div class="idea__frames" aria-hidden="true"></div>
+
+          <h2 class="idea__title idea__title--possibilities">possibilities</h2>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script src="idea.js"></script>
+</body>
+</html>
