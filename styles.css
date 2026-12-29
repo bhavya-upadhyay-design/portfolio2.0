@@ -1,0 +1,211 @@
+/* Goga Test and Figma Hand are used when available (installed, or added here as
+   licensed webfonts). The bundled fallbacks are DM Sans and Caveat. */
+@font-face {
+  font-family: "DM Sans";
+  src: url("assets/fonts/dm-sans-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 1000;
+  font-display: swap;
+  size-adjust: 96%;
+}
+/* Same file, narrowed to match the width of Goga Test in the big name */
+@font-face {
+  font-family: "DM Sans Name";
+  src: url("assets/fonts/dm-sans-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 1000;
+  font-display: swap;
+  size-adjust: 96%;
+}
+@font-face {
+  font-family: "Caveat";
+  src: url("assets/fonts/caveat-latin-400-normal.woff2") format("woff2");
+  font-display: swap;
+}
+
+:root {
+  --sans: "Goga Test", "Goga", "DM Sans", system-ui, sans-serif;
+  --hand: "Figma Hand", "Caveat", cursive;
+  --peach: #f1bb9b;
+  --ink: #2d291e;
+  --px: calc(100vw / 1440); /* one Figma pixel on the 1440 frame */
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: #fff; color: var(--ink); font-family: var(--sans); }
+h1, h2, p { margin: 0; }
+img { display: block; }
+a:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+/* ---------- 1. Hero ---------- */
+/* Figma fades colour and opacity separately; CSS premultiplies, which looks
+   browner. These stops reproduce Figma's blend from brown to clear grey. */
+.hero {
+  --fade-top: rgb(123 74 59 / 1) -16.48%, rgb(129 87 74 / 0.875) -1.918%, rgb(135 100 90 / 0.75) 12.64%, rgb(141 112 105 / 0.625) 27.2%, rgb(146 125 120 / 0.5) 41.76%, rgb(152 138 135 / 0.375) 56.32%, rgb(158 150 150 / 0.25) 70.88%, rgb(164 163 166 / 0.125) 85.44%, rgb(170 176 181 / 0) 100%;
+  --fade-side: rgb(123 74 59 / 1) 14.58%, rgb(129 87 74 / 0.875) 25.26%, rgb(135 100 90 / 0.75) 35.94%, rgb(141 112 105 / 0.625) 46.61%, rgb(146 125 120 / 0.5) 57.29%, rgb(152 138 135 / 0.375) 67.97%, rgb(158 150 150 / 0.25) 78.65%, rgb(164 163 166 / 0.125) 89.32%, rgb(170 176 181 / 0) 100%;
+  --fade-bottom: rgb(112 56 39 / 1) 9.7%, rgb(119 71 57 / 0.875) 20.29%, rgb(126 86 74 / 0.75) 30.88%, rgb(134 101 92 / 0.625) 41.47%, rgb(141 116 110 / 0.5) 52.06%, rgb(148 131 128 / 0.375) 62.65%, rgb(156 146 146 / 0.25) 73.24%, rgb(163 161 163 / 0.125) 83.83%, rgb(170 176 181 / 0) 94.42%;
+}
+.hero {
+  position: relative;
+  height: calc(930 * var(--px));
+  overflow: hidden;
+  color: var(--peach);
+}
+.hero > * { position: absolute; }
+.hero__photo {
+  left: calc(-12 * var(--px)); top: 0;
+  width: calc(1617 * var(--px)); height: calc(930 * var(--px));
+  max-width: none;
+}
+.hero__shade--top {
+  inset: 0 0 auto; height: calc(132 * var(--px));
+  background: linear-gradient(var(--fade-top));
+}
+.hero__shade--right {
+  left: calc(1322 * var(--px)); top: 0;
+  width: calc(180 * var(--px)); height: calc(909 * var(--px));
+  background: linear-gradient(to left, var(--fade-side));
+}
+.hero__shade--left {
+  left: 0; top: 0;
+  width: calc(596 * var(--px)); height: calc(909 * var(--px));
+  background: linear-gradient(to right, var(--fade-side));
+}
+.hero__shade--bottom {
+  left: calc(-58 * var(--px)); top: calc(619 * var(--px));
+  width: calc(1647 * var(--px)); height: calc(311 * var(--px));
+  background: linear-gradient(357.342deg, var(--fade-bottom));
+}
+.hero__glow {
+  left: calc(-137.8 * var(--px)); top: calc(-75.8 * var(--px));
+  width: calc(505.6 * var(--px)); height: calc(528.6 * var(--px));
+}
+
+.nav {
+  right: calc(47 * var(--px)); top: calc(40 * var(--px));
+  display: flex; align-items: center; gap: 1px;
+}
+.nav__link {
+  display: grid; place-items: center;
+  min-width: 88px; height: 40px;
+  border-radius: 257px;
+  background: #0003; color: #fff;
+  font-size: 14px; font-weight: 500; text-decoration: none;
+  transition: background-color .2s;
+}
+.nav__link--wide { min-width: 122px; }
+.nav__link:hover { background: #0006; }
+.nav__logo { width: 42px; height: 42px; border-radius: 12px; object-fit: cover; }
+
+.hero__intro { left: calc(69 * var(--px)); top: calc(217 * var(--px)); }
+.hero__role { font-size: calc(29 * var(--px)); font-weight: 700; line-height: 1.31; }
+.hero__line { width: calc(267 * var(--px)); font-size: calc(24 * var(--px)); font-weight: 300; line-height: 1.45; }
+
+.hero__aside { left: calc(992 * var(--px)); top: calc(360 * var(--px)); }
+.hero__aside > * { position: absolute; }
+.hero__squiggle { left: 0; top: calc(10.9 * var(--px)); width: calc(176.3 * var(--px)); height: calc(89.2 * var(--px)); }
+.hero__squiggle-head { left: calc(172.9 * var(--px)); top: calc(8 * var(--px)); width: calc(15.2 * var(--px)); height: calc(17.4 * var(--px)); }
+.hero__note {
+  left: calc(244 * var(--px)); top: 0; width: calc(130 * var(--px));
+  color: #3b3736; font-family: var(--hand); font-size: calc(28 * var(--px)); line-height: .9;
+}
+
+.hero__name {
+  left: calc(62 * var(--px)); top: calc(626 * var(--px));
+  width: calc(1319 * var(--px)); height: calc(180 * var(--px));
+  display: flex; justify-content: space-between; align-items: center;
+  color: #ffbb94; font-size: calc(138 * var(--px)); font-weight: 700; line-height: 1.308;
+  font-family: "Goga Test", "Goga", "DM Sans Name", sans-serif;
+  letter-spacing: -.01em;
+}
+.hero__thumb {
+  position: relative; flex: none; overflow: hidden;
+  width: calc(212 * var(--px)); height: calc(153 * var(--px));
+  border-radius: calc(18 * var(--px)); background: #d9d9d9;
+}
+.hero__thumb img {
+  position: absolute; max-width: none; object-fit: cover;
+  left: calc(-65 * var(--px)); top: calc(-57 * var(--px));
+  width: calc(446 * var(--px)); height: calc(229 * var(--px));
+}
+.hero__now { right: calc(84 * var(--px)); top: calc(799 * var(--px)); font-size: calc(24 * var(--px)); line-height: 1.308; }
+
+@media (max-width: 760px) {
+  .hero { height: 86svh; min-height: 560px; }
+  .hero__photo { inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 36% 50%; }
+  .hero__shade--top { height: 150px; }
+  .hero__shade--left { width: 45%; height: 100%; }
+  .hero__shade--right { left: auto; right: 0; width: 16%; height: 100%; }
+  .hero__shade--bottom { inset: auto 0 0; width: 100%; height: 55%; }
+  .hero__glow { left: -90px; top: -60px; width: 320px; height: 335px; }
+  .hero__aside { display: none; }
+  .nav { right: 20px; top: 20px; }
+  .hero__intro { left: 20px; top: 92px; }
+  .hero__role { font-size: 20px; }
+  .hero__line { width: 190px; font-size: 17px; }
+  .hero__name { left: 20px; right: 20px; top: auto; bottom: 64px; width: auto; height: auto; flex-wrap: wrap; justify-content: flex-start; gap: 0 14px; font-size: 18vw; line-height: 1.08; }
+  .hero__thumb { width: 21vw; height: 15.2vw; border-radius: 10px; }
+  .hero__thumb img { left: -6.4vw; top: -5.7vw; width: 44vw; height: 22.7vw; }
+  .hero__now { right: auto; left: 22px; top: auto; bottom: 28px; font-size: 17px; }
+}
+
+/* ---------- 2. Idea ----------
+   The base layout is a plain stack: it is what people see without JavaScript or
+   with reduced motion. idea.js adds .is-live, which switches on the pinned scene.
+   --u is one Figma pixel at the current viewport size; idea.js updates it. */
+.idea { --u: .8px; }
+.idea__stage { display: flex; flex-direction: column; align-items: center; gap: 56px; padding: 120px 20px; }
+.idea__title {
+  font-size: max(16px, calc(24 * var(--u))); font-weight: 500; line-height: 1.308;
+  letter-spacing: var(--track, 1.28em); margin-right: calc(-1 * var(--track, 1.28em));
+  white-space: nowrap; text-align: center;
+}
+.idea__title--possibilities { order: 1; }
+.idea__illustration { order: 2; position: relative; width: calc(481 * var(--u)); height: calc(160 * var(--u)); margin: calc(50 * var(--u)) 0; }
+.idea__product { order: 3; }
+.idea__band { position: absolute; inset: 0; background: linear-gradient(to top, #d54b38, #f5c7d3); }
+.idea__bulb {
+  position: absolute; left: calc(122 * var(--u)); top: calc(-67 * var(--u));
+  width: calc(211.593 * var(--u)); height: calc(254.04 * var(--u));
+  transform: rotate(-2.32deg);
+}
+.idea__product { --track: clamp(.12em, calc((100vw - 330px) / 19), 1.28em); display: flex; flex-direction: column; align-items: center; gap: clamp(24px, 4svh, 44px); }
+.idea__media {
+  width: min(66vw, 980px, calc((100svh - 220px) * 1.6)); aspect-ratio: 16 / 10;
+  border-radius: 18px; overflow: hidden;
+  box-shadow: 0 30px 80px -30px #7038274d;
+}
+.idea__media img { width: 100%; height: 100%; object-fit: cover; }
+.idea__placeholder {
+  display: grid; place-items: center; width: 100%; height: 100%;
+  background: #fbeeea; color: #8a4433;
+  border: 1.5px dashed #d54b3880; border-radius: inherit;
+  font-size: 18px; font-weight: 500;
+}
+@media (max-width: 760px) { .idea__media { width: 88vw; } }
+
+/* Pinned scroll scene */
+.idea.is-live { height: 520vh; }
+.is-live .idea__pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.is-live .idea__stage { position: absolute; inset: 0; display: block; padding: 0; }
+.is-live .idea__stage > * { position: absolute; left: 50%; top: 50%; margin: 0; }
+.is-live .idea__illustration { translate: -50% -50%; }
+.is-live .idea__title--possibilities {
+  display: flex; justify-content: space-between; letter-spacing: 0;
+  width: calc(495 * var(--u)); translate: -50% 0;
+  margin-top: calc(-178 * var(--u)); /* 98px above the band, as in Figma */
+}
+.is-live .idea__title span { display: block; will-change: transform; }
+.is-live .idea__product { translate: -50% -50%; will-change: transform, opacity; }
+.idea__frames { display: none; }
+.is-live .idea__frames { display: block; width: 0; height: 0; perspective: 1000px; perspective-origin: 0 0; }
+
+.frame { position: absolute; will-change: transform, opacity; }
+/* Backing sheet and hairline: make every piece read as a full rectangle,
+   even where the illustration itself is transparent. */
+.frame::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: #ffece6; box-shadow: 0 0 0 3px #d54b3833, 0 40px 90px -20px #7038274d;
+  opacity: var(--sheet, 0);
+}
+.frame { isolation: isolate; }
+.frame__art { position: absolute; inset: 0; background: url("assets/idea-texture.webp") no-repeat; }
