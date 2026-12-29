@@ -1,7 +1,8 @@
-/* Section 2: "possibilities" → "turned into product".
+/* Section 2: "possibilities" → "turned into products".
    Scrolling through the pinned section moves a camera forward. The illustration
    breaks into rectangular frames at different depths, the camera flies through
-   them, and the product grows out of the vanishing point. */
+   them, a dark frame from behind the bulb zooms in until it fills the screen, and
+   the circles grow and swing out of the vanishing point. */
 (() => {
   'use strict';
 
@@ -10,7 +11,11 @@
     shatter: [0.03, 0.42],  // frames drift apart into space
     fly:     [0.08, 0.86],  // camera travels through the frames
     letters: [0.04, 0.44],  // "possibilities" spreads out and leaves
-    product: [0.20, 0.88],  // product scales out of the centre
+    dark:    [0.05, 0.46],  // dark frame zooms in to fill the screen
+    core:    [0.24, 0.66],  // small yellow circle appears in the centre
+    circles: [0.34, 0.88],  // the two big circles swing out from behind it
+    title:   [0.40, 0.88],  // "turned into products" scales out of the centre
+    orbit: 100,             // degrees the circles swing through on the way out
     enlarge: 1.7,           // frames grow by this much as they drift apart
     travel: 3100,           // how far the camera moves
     depth: [-1950, 480],    // furthest / nearest frame depth
@@ -35,7 +40,9 @@
   const pin = section.querySelector('.idea__pin');
   const illustration = section.querySelector('.idea__illustration');
   const framesEl = section.querySelector('.idea__frames');
-  const product = section.querySelector('.idea__product');
+  const dark = section.querySelector('.idea__dark');
+  const final = section.querySelector('.idea__final');
+  const [halo, coral, blush, core, ring, title] = final.children;
   const word = section.querySelector('.idea__title--possibilities');
 
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -43,6 +50,9 @@
   const range = (p, [a, b]) => clamp((p - a) / (b - a));
   const inOut = t => t * t * (3 - 2 * t);
   const outCubic = t => 1 - (1 - t) ** 3;
+  // Interpolating the log of the scale feels like a steady camera move.
+  const zoom = (from, t) => Math.exp(lerp(Math.log(from), 0, t));
+  const settle = t => outCubic(t) * 0.55 + inOut(t) * 0.45;
 
   let seed = CONFIG.seed;
   const random = () => { // mulberry32, so the composition is the same on every visit
@@ -106,19 +116,28 @@
     framesEl.replaceChildren(...frames.map(f => f.el));
   }
 
+  /* The word is drawn twice: dark ink, and a white copy that is only visible
+     inside the dark frame, so letters change colour exactly at its edge. */
   let letters = [];
+  const lightWord = document.createElement('div');
   function buildLetters() {
     const text = word.textContent.trim();
-    word.setAttribute('aria-label', text);
     const mid = (text.length - 1) / 2;
-    word.replaceChildren(...[...text].map((char, i) => {
-      const el = document.createElement('span');
-      el.textContent = char;
-      el.setAttribute('aria-hidden', 'true');
-      const offset = i - mid || 0.4; // the middle letter has to leave too
-      letters.push({ el, offset, side: Math.sign(offset) });
-      return el;
-    }));
+    const copy = word.cloneNode();
+    lightWord.className = 'idea__word-light';
+    lightWord.setAttribute('aria-hidden', 'true');
+    lightWord.append(copy);
+    word.setAttribute('aria-label', text);
+    for (const target of [word, copy]) {
+      target.replaceChildren(...[...text].map((char, i) => {
+        const el = document.createElement('span');
+        el.textContent = char;
+        el.setAttribute('aria-hidden', 'true');
+        const offset = i - mid || 0.4; // the middle letter has to leave too
+        letters.push({ el, offset, side: Math.sign(offset) });
+        return el;
+      }));
+    }
   }
 
   let W = 0, H = 0, unit = 1;
@@ -127,6 +146,7 @@
     H = pin.clientHeight;
     unit = clamp(Math.min(W / 1440, H / 860), 0.62, 1.5);
     section.style.setProperty('--u', unit + 'px');
+    measureFinal();
     const k = unit * RES;
     for (const f of frames) {
       const w = f.w * k, h = f.h * k;
@@ -138,6 +158,64 @@
       f.tx = cos * (W * 0.5 * f.reach + 95 * unit);
       f.ty = sin * (H * 0.5 * f.reach + 95 * unit);
     }
+  }
+
+  /* Final centre of each end-frame item, in px from the middle of the screen. */
+  let v = 1;
+  const home = new Map();
+  function measureFinal() {
+    v = coral.offsetWidth / 724.5;
+    for (const el of final.children) {
+      const css = getComputedStyle(el);
+      home.set(el, { x: css.getPropertyValue('--x') * v, y: css.getPropertyValue('--y') * v });
+    }
+  }
+
+  /* Move an item to (x, y) from the middle of the screen. */
+  function place(el, x, y, scale, opacity, turn = 0) {
+    const h = home.get(el);
+    el.style.visibility = opacity > 0 ? 'visible' : 'hidden';
+    el.style.opacity = opacity;
+    el.style.transform =
+      `translate3d(${(x - h.x).toFixed(2)}px,${(y - h.y).toFixed(2)}px,0) rotate(${turn.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
+  }
+
+  function renderDark(p) {
+    const t = range(p, CONFIG.dark);
+    const e = Math.pow(t, 1.25);
+    // Starts smaller than the red band, so it is fully hidden behind it.
+    const sx = zoom((300 * unit) / W, e), sy = zoom((100 * unit) / H, e);
+    dark.style.visibility = p > CONFIG.shatter[0] ? 'visible' : 'hidden';
+    dark.style.transform = `scale(${sx.toFixed(4)},${sy.toFixed(4)})`;
+    const ix = (W * (1 - sx)) / 2, iy = (H * (1 - sy)) / 2;
+    lightWord.style.clipPath = `inset(${iy.toFixed(1)}px ${ix.toFixed(1)}px)`;
+  }
+
+  function renderFinal(p, time) {
+    const c = range(p, CONFIG.core), ce = settle(c);
+    const base = home.get(core);
+    const cx = pointer.cx * 0.2 * c, cy = base.y * ce + pointer.cy * 0.2 * c;
+    place(core, cx, cy, zoom(0.04, ce), clamp(c * 8));
+    place(ring, cx, cy, zoom(0.04, ce), clamp(c * 8));
+
+    // Both circles start behind the core and swing outwards around it.
+    [[coral, 0, 0.5], [blush, 0.1, -0.35]].forEach(([el, delay, depth], i) => {
+      const t = clamp((range(p, CONFIG.circles) - delay) / (1 - delay));
+      const e = settle(t), h = home.get(el);
+      const angle = -CONFIG.orbit * (1 - e), rad = (angle * Math.PI) / 180;
+      const dx = h.x - base.x, dy = h.y - base.y;
+      const breathe = Math.sin(time / 1700 + i * 2.2) * 5 * v * e;
+      place(el,
+        cx + (dx * Math.cos(rad) - dy * Math.sin(rad)) * e + pointer.cx * depth * e,
+        cy + (dx * Math.sin(rad) + dy * Math.cos(rad)) * e + pointer.cy * depth * e + breathe,
+        zoom(0.06, e), clamp(t * 6), angle);
+    });
+
+    const g = range(p, CONFIG.circles), ge = settle(g);
+    place(halo, home.get(halo).x * ge, home.get(halo).y * ge, zoom(0.15, ge), inOut(g));
+
+    const t = range(p, CONFIG.title), te = settle(t), scale = zoom(0.05, te);
+    place(title, 0, home.get(title).y * scale, scale, clamp(t * 4));
   }
 
   const pointer = { x: 0, y: 0, cx: 0, cy: 0 };
@@ -182,15 +260,10 @@
       const x = l.offset * 150 * unit * stretch * 1.6 + l.side * W * 0.62 * Math.pow(spread, 3);
       l.el.style.transform = `translate3d(${x.toFixed(2)}px,0,0)`;
     }
-    word.style.visibility = spread >= 1 ? 'hidden' : 'visible';
+    word.style.visibility = lightWord.style.visibility = spread >= 1 ? 'hidden' : 'visible';
 
-    // Interpolating the log of the scale feels like a steady camera move.
-    const grow = range(p, CONFIG.product);
-    const scale = Math.exp(lerp(Math.log(0.025), 0, outCubic(grow) * 0.55 + inOut(grow) * 0.45));
-    product.style.visibility = grow > 0 ? 'visible' : 'hidden';
-    product.style.opacity = clamp(grow * 7);
-    product.style.transform =
-      `translate3d(${(pointer.cx * -0.25 * (1 - grow)).toFixed(2)}px,${(pointer.cy * -0.25 * (1 - grow)).toFixed(2)}px,0) scale(${scale.toFixed(4)})`;
+    renderDark(p);
+    renderFinal(p, time);
   }
 
   /* ---- Loop: only runs while the section is on screen ---- */
@@ -221,13 +294,15 @@
     const live = !reduced.matches;
     section.classList.toggle('is-live', live);
     if (live) {
+      word.after(lightWord);
       measure();
       render(target(), 0);
       watcher.observe(section);
     } else {
       watcher.disconnect();
       stop();
-      for (const el of [illustration, framesEl, word, product, ...letters.map(l => l.el)]) el.removeAttribute('style');
+      lightWord.remove();
+      for (const el of [illustration, framesEl, word, dark, ...final.children, ...letters.map(l => l.el)]) el.removeAttribute('style');
     }
   }
 
