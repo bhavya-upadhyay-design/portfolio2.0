@@ -215,7 +215,7 @@ a:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 }
 
 /* Pinned scroll scene */
-.idea.is-live { height: 520vh; }
+.idea.is-live { height: 590vh; } /* 420vh of scene + 70vh of outro + one screen */
 .is-live .idea__pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
 .is-live .idea__stage { position: absolute; inset: 0; display: block; padding: 0; }
 .is-live .idea__stage > * { position: absolute; left: 50%; top: 50%; margin: 0; }
@@ -246,3 +246,88 @@ a:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 }
 .frame { isolation: isolate; }
 .frame__art { position: absolute; inset: 0; background: url("assets/idea-texture.webp") no-repeat; }
+
+
+/* ---------- 3. Story: years → clients ----------
+   Base layout: two stacked panels with one ribbon across them (no JavaScript or
+   reduced motion). story.js adds .is-live, which pins the stage and pans. */
+.story {
+  --v: min(calc(100vw / 1322), calc(100svh / 865)); /* one Figma pixel */
+  --fade: rgb(245 211 198 / 1) 4.64%, rgb(245 211 198 / 0.694) 19.79%, rgb(245 211 198 / 0.444) 34.94%, rgb(245 211 198 / 0.25) 50.1%, rgb(245 211 198 / 0.111) 65.25%, rgb(245 211 198 / 0.0278) 80.4%, rgb(245 211 198 / 0) 95.55%;
+  position: relative; background: #fff; overflow: hidden; overflow: clip;
+}
+.story__stage { position: relative; }
+.story__panel { position: relative; height: calc(865 * var(--v)); }
+.story__panel > * { position: absolute; }
+.story__edges {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(var(--fade)) 0 calc(-18 * var(--v)) / 100% calc(111 * var(--v)) no-repeat,
+    linear-gradient(to top, var(--fade)) 0 calc(100% + 7 * var(--v)) / 100% calc(117 * var(--v)) no-repeat,
+    linear-gradient(to left, var(--fade)) calc(100% + 3 * var(--v)) 0 / calc(105 * var(--v)) 100% no-repeat,
+    linear-gradient(to right, var(--fade)) calc(-19 * var(--v)) 0 / calc(113 * var(--v)) 100% no-repeat;
+}
+.story__edges--over { display: none; }
+/* The ribbon is placed by the centre of its Figma box (793, 445 in the drawing). */
+.story__ribbon {
+  position: absolute; left: calc(.15 * var(--v)); top: calc(480.1 * var(--v));
+  width: calc(1599.03 * var(--v)); height: calc(890.035 * var(--v)); overflow: visible;
+  transform-origin: 49.598% 50%; transform: rotate(-11.26deg);
+}
+
+.years {
+  left: calc(50% - 402 * var(--v)); top: calc(192 * var(--v));
+  color: #96908d; font: 700 calc(103 * var(--v)) / 1.32 "Goga Test", "Goga", "DM Sans Name", sans-serif;
+  white-space: nowrap;
+}
+.years__line { display: block; }
+.years__scalable { position: relative; display: inline-block; margin-left: .16em; padding: 0 .21em; color: #ffbb94; }
+.years__word { display: inline-block; transform-origin: -.21em 85%; }
+.years__box { position: absolute; left: 0; top: .1em; width: 100%; height: calc(100% + .03em); border: 1.12px solid #fa8279; }
+.years__box i { position: absolute; width: 7px; height: 7px; margin: -4px; background: #fff; border: 1.12px solid #fa8279; }
+.years__box i:nth-child(1) { left: 0; top: 0; }
+.years__box i:nth-child(2) { left: 100%; top: 0; }
+.years__box i:nth-child(3) { left: 0; top: 100%; }
+.years__box i:nth-child(4) { left: 100%; top: 100%; }
+
+.clients__text {
+  left: calc(50% - 552 * var(--v)); bottom: calc((865 - 390) * var(--v)); width: calc(508 * var(--v));
+  color: #474747; font-size: max(13px, calc(20 * var(--v))); line-height: 1.68;
+}
+.clients__text em { color: #d17037; font-style: normal; }
+.clients {
+  left: calc(50% - 552 * var(--v)); top: calc(446 * var(--v)); width: calc(1105 * var(--v));
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: calc(47 * var(--v)); margin: 0; padding: 0; list-style: none;
+}
+.clients li {
+  position: relative; aspect-ratio: 241 / 253; overflow: hidden;
+  background: #faf6ef; border-radius: 12px;
+}
+.clients img { width: 100%; height: 100%; }
+.clients .clients__zeiss { position: absolute; left: 20.33%; top: 27.27%; width: 59.75%; height: 56.92%; }
+.clients .clients__tata { position: absolute; left: 31.12%; top: 33.99%; width: 37.4%; height: 32.02%; }
+
+@media (max-aspect-ratio: 4/5) {
+  .story { --v: calc(100svh / 1400); }
+  .story__panel { height: 100svh; }
+  .story:not(.is-live) .story__ribbon { display: none; }
+  .years { left: 6vw; top: 24%; font-size: 10.4vw; }
+  .clients__text { left: 6vw; right: 6vw; width: auto; top: 32%; bottom: auto; font-size: clamp(16px, 2.6vw, 24px); line-height: 1.55; }
+  .clients { left: 6vw; right: 6vw; width: auto; top: calc(32% + 118px); grid-template-columns: 1fr 1fr; gap: 12px; }
+  .clients li { aspect-ratio: auto; height: min(calc((68svh - 118px - 60px) / 2), 46vw); }
+  .clients img { object-fit: contain; }
+}
+
+/* Pinned */
+.story.is-live { height: 350vh; }
+.story.is-live .story__stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.is-live .story__edges--over { display: block; }
+.is-live .story__ribbon { left: 0; top: 0; will-change: transform; }
+.is-live .story__panel { position: absolute; inset: 0; height: auto; will-change: transform; }
+/* Keep the 865px-tall Figma layout vertically centred on taller screens */
+@media (min-aspect-ratio: 4/5) {
+  .is-live .story__panel { top: 50%; bottom: auto; height: calc(865 * var(--v)); margin-top: calc(-432.5 * var(--v)); }
+}
+.years .ch { display: inline-block; clip-path: inset(0 -.08em); }
+.years .ch > span { display: inline-block; transform-origin: 0 100%; will-change: transform; }
+.is-live .clients li { will-change: transform, opacity; }

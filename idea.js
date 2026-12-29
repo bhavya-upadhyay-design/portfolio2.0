@@ -16,6 +16,9 @@
     core:    [0.24, 0.66],  // small yellow circle appears in the centre
     circles: [0.34, 0.88],  // the two big circles swing out from behind it
     title:   [0.40, 0.88],  // "turned into products" scales out of the centre
+    outro: 0.7,             // screens of scroll the end frame stays pinned while the circles start revolving
+    revolve: 320,           // degrees the circles travel around the core as the section scrolls away
+    spin: 150,              // extra degrees each circle turns on its own axis meanwhile
     orbit: 100,             // degrees the circles swing through on the way out
     enlarge: 1.7,           // frames grow by this much as they drift apart
     travel: 3100,           // how far the camera moves
@@ -193,7 +196,9 @@
     lightWord.style.clipPath = `inset(${iy.toFixed(1)}px ${ix.toFixed(1)}px)`;
   }
 
-  function renderFinal(p, time) {
+  function renderFinal(p, out, time) {
+    const away = Math.pow(out, 1.25);
+    const tight = 1 - 0.2 * away; // pull in a little so the orbit stays in view
     const c = range(p, CONFIG.core), ce = settle(c);
     const base = home.get(core);
     const cx = pointer.cx * 0.2 * c, cy = base.y * ce + pointer.cy * 0.2 * c;
@@ -204,13 +209,13 @@
     [[coral, 0, 0.5], [blush, 0.1, -0.35]].forEach(([el, delay, depth], i) => {
       const t = clamp((range(p, CONFIG.circles) - delay) / (1 - delay));
       const e = settle(t), h = home.get(el);
-      const angle = -CONFIG.orbit * (1 - e), rad = (angle * Math.PI) / 180;
-      const dx = h.x - base.x, dy = h.y - base.y;
+      const angle = -CONFIG.orbit * (1 - e) + CONFIG.revolve * away, rad = (angle * Math.PI) / 180;
+      const dx = (h.x - base.x) * tight, dy = (h.y - base.y) * tight;
       const breathe = Math.sin(time / 1700 + i * 2.2) * 5 * v * e;
       place(el,
         cx + (dx * Math.cos(rad) - dy * Math.sin(rad)) * e + pointer.cx * depth * e,
         cy + (dx * Math.sin(rad) + dy * Math.cos(rad)) * e + pointer.cy * depth * e + breathe,
-        zoom(0.06, e), clamp(t * 6), angle);
+        zoom(0.06, e) * tight, clamp(t * 6), angle + CONFIG.spin * away);
     });
 
     const g = range(p, CONFIG.circles), ge = settle(g);
@@ -222,7 +227,7 @@
 
   const pointer = { x: 0, y: 0, cx: 0, cy: 0 };
 
-  function render(p, time) {
+  function render(p, out, time) {
     const fly = range(p, CONFIG.fly);
     const camera = CONFIG.travel * Math.pow(fly, 1.7);
     const shatter = range(p, CONFIG.shatter);
@@ -265,15 +270,16 @@
     word.style.visibility = lightWord.style.visibility = spread >= 1 ? 'hidden' : 'visible';
 
     renderDark(p);
-    renderFinal(p, time);
+    renderFinal(p, out, time);
   }
 
   /* ---- Loop: only runs while the section is on screen ---- */
   let raf = 0, current = -1, last = 0;
-  const target = () => {
-    const distance = section.offsetHeight - H;
-    return distance > 0 ? clamp(-section.getBoundingClientRect().top / distance) : 0;
-  };
+  const target = () => Math.max(0, -section.getBoundingClientRect().top / H); // screens scrolled
+  function draw(screens, time) {
+    const scene = section.offsetHeight / H - 1 - CONFIG.outro;
+    render(clamp(screens / scene), clamp((screens - scene) / (CONFIG.outro + 1)), time);
+  }
   function tick(now) {
     const dt = Math.min(64, now - last || 16);
     last = now;
@@ -283,7 +289,7 @@
     if (Math.abs(goal - current) < 0.0002) current = goal;
     pointer.cx = lerp(pointer.cx, pointer.x, 1 - Math.exp(-dt / 260));
     pointer.cy = lerp(pointer.cy, pointer.y, 1 - Math.exp(-dt / 260));
-    render(current, now);
+    draw(current, now);
     raf = requestAnimationFrame(tick);
   }
   const start = () => { if (!raf) { last = 0; raf = requestAnimationFrame(tick); } };
@@ -298,7 +304,7 @@
     if (live) {
       if (dark) word.after(lightWord);
       measure();
-      render(target(), 0);
+      draw(target(), 0);
       watcher.observe(section);
     } else {
       watcher.disconnect();
