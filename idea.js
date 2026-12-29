@@ -9,15 +9,16 @@
 
   /* ---- Tuning. Ranges are [start, end] of the section's scroll, 0 to 1. ---- */
   const CONFIG = {
-    shatter: [0.03, 0.42],  // frames drift apart into space
-    fly:     [0.08, 0.86],  // camera travels through the frames
-    letters: [0.04, 0.44],  // "possibilities" spreads out and leaves
-    dark:    [0.05, 0.46],  // dark frame zooms in to fill the screen
-    core:    [0.24, 0.66],  // small yellow circle appears in the centre
-    circles: [0.34, 0.88],  // the two big circles swing out from behind it
-    title:   [0.40, 0.88],  // "turned into products" scales out of the centre
-    revolve: 360,           // degrees the circles travel while the section scrolls out of view
-    morph: [0.03, 0.52],    // part of that exit in which the background goes from dark to white
+    shatter: [0.03, 0.46],  // frames drift apart into space
+    fly:     [0.09, 0.94],  // camera travels through the frames
+    letters: [0.04, 0.48],  // "possibilities" spreads out and leaves
+    dark:    [0.05, 0.50],  // dark frame zooms in to fill the screen
+    core:    [0.26, 0.72],  // small yellow circle appears in the centre
+    circles: [0.37, 0.96],  // the two big circles swing out from behind it
+    title:   [0.44, 0.96],  // "turned into products" scales out of the centre
+    exit: 0.6,              // screens of scroll the circles take to leave (1 = plain scrolling speed)
+    revolve: 90,            // degrees the circles travel while they leave
+    morph: [0.02, 0.58],    // part of that exit in which the background goes from dark to white
     orbit: 100,             // degrees the circles swing through on the way out
     enlarge: 1.7,           // frames grow by this much as they drift apart
     travel: 3100,           // how far the camera moves
@@ -210,6 +211,8 @@
   function renderFinal(p, out, time) {
     // Strictly linear with the vertical scroll, so the circles roll out with the section.
     const turned = CONFIG.revolve * out;
+    // Lift the circles a little faster than the page, so they are gone after CONFIG.exit screens.
+    final.style.transform = `translateY(${(-(1.2 - CONFIG.exit) * H * Math.pow(out, 1.4)).toFixed(2)}px)`;
     const c = range(p, CONFIG.core), ce = settle(c);
     const base = home.get(core);
     const cx = pointer.cx * 0.2 * c, cy = base.y * ce + pointer.cy * 0.2 * c;
@@ -290,7 +293,7 @@
   function draw(screens, time) {
     const scene = section.offsetHeight / H - 1; // screens the section stays pinned
     // The exit uses the real scroll position, not the eased one: no scroll, no rotation.
-    render(clamp(screens / scene), clamp(target() - scene), time);
+    render(clamp(screens / scene), clamp((target() - scene) / CONFIG.exit), time);
   }
   function tick(now) {
     const dt = Math.min(64, now - last || 16);
@@ -327,7 +330,7 @@
       stop();
       lightWord.remove();
       setPage('');
-      for (const el of [illustration, framesEl, word, dark, ...final.children, ...letters.map(l => l.el)]) el?.removeAttribute('style');
+      for (const el of [illustration, framesEl, word, dark, final, ...final.children, ...letters.map(l => l.el)]) el?.removeAttribute('style');
     }
   }
 

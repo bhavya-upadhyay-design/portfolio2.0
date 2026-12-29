@@ -215,7 +215,7 @@ a:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 }
 
 /* Pinned scroll scene */
-.idea.is-live { height: 520vh; }
+.idea.is-live { height: 485vh; }
 /* Clipped sideways only: the circles may roll over the edge into the next section */
 .is-live .idea__pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow-x: clip; overflow-y: visible; }
 .is-live .idea__stage { position: absolute; inset: 0; display: block; padding: 0; }
@@ -320,7 +320,7 @@ a:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 }
 
 /* Pinned */
-.story.is-live { height: 350vh; background: none; } /* the page colour shows through */
+.story.is-live { height: 350vh; margin-top: -14vh; background: none; } /* the page colour shows through */
 .story.is-live .story__stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
 .is-live .story__edges--over { display: block; }
 .is-live .story__ribbon { left: 0; top: 0; will-change: transform; }
