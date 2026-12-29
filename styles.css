@@ -215,8 +215,9 @@ a:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 }
 
 /* Pinned scroll scene */
-.idea.is-live { height: 590vh; } /* 420vh of scene + 70vh of outro + one screen */
-.is-live .idea__pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.idea.is-live { height: 520vh; }
+/* Clipped sideways only: the circles may roll over the edge into the next section */
+.is-live .idea__pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow-x: clip; overflow-y: visible; }
 .is-live .idea__stage { position: absolute; inset: 0; display: block; padding: 0; }
 .is-live .idea__stage > * { position: absolute; left: 50%; top: 50%; margin: 0; }
 .is-live .idea__illustration { translate: -50% -50%; }
@@ -229,7 +230,7 @@ a:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 .is-live .idea__stage > .idea__dark,
 .is-live .idea__stage > .idea__final,
 .is-live .idea__stage > .idea__word-light { display: block; inset: 0; height: auto; }
-.idea.is-live .idea__final { background: none; }
+.idea.is-live .idea__final { background: none; overflow: visible; }
 .is-live .idea__final > *, .is-live .idea__dark { will-change: transform, opacity; }
 .is-live .idea__word-light { color: #fff; }
 .is-live .idea__word-light .idea__title { position: absolute; left: 50%; top: 50%; }
@@ -319,7 +320,7 @@ a:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 }
 
 /* Pinned */
-.story.is-live { height: 350vh; }
+.story.is-live { height: 350vh; background: none; } /* the page colour shows through */
 .story.is-live .story__stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
 .is-live .story__edges--over { display: block; }
 .is-live .story__ribbon { left: 0; top: 0; will-change: transform; }

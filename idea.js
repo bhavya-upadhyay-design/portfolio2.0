@@ -16,9 +16,8 @@
     core:    [0.24, 0.66],  // small yellow circle appears in the centre
     circles: [0.34, 0.88],  // the two big circles swing out from behind it
     title:   [0.40, 0.88],  // "turned into products" scales out of the centre
-    outro: 0.7,             // screens of scroll the end frame stays pinned while the circles start revolving
-    revolve: 320,           // degrees the circles travel around the core as the section scrolls away
-    spin: 150,              // extra degrees each circle turns on its own axis meanwhile
+    revolve: 360,           // degrees the circles travel while the section scrolls out of view
+    morph: [0.03, 0.52],    // part of that exit in which the background goes from dark to white
     orbit: 100,             // degrees the circles swing through on the way out
     enlarge: 1.7,           // frames grow by this much as they drift apart
     travel: 3100,           // how far the camera moves
@@ -184,21 +183,33 @@
       `translate3d(${(x - h.x).toFixed(2)}px,${(y - h.y).toFixed(2)}px,0) rotate(${turn.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
   }
 
-  function renderDark(p) {
+  /* Once the dark frame fills the screen the page itself takes over its colour,
+     then warms through rose to white while the section scrolls away. */
+  const MORPH = [[10, 11, 27], [92, 58, 70], [222, 172, 163], [255, 255, 255]];
+  let pageColor = '';
+  function setPage(color) {
+    if (color !== pageColor) document.body.style.backgroundColor = pageColor = color;
+  }
+  function renderDark(p, out) {
     if (!dark) return;
     const t = range(p, CONFIG.dark);
     const e = Math.pow(t, 1.25);
     // Starts smaller than the red band, so it is fully hidden behind it.
     const sx = zoom((300 * unit) / W, e), sy = zoom((100 * unit) / H, e);
-    dark.style.visibility = p > CONFIG.shatter[0] ? 'visible' : 'hidden';
+    dark.style.visibility = p > CONFIG.shatter[0] && t < 1 ? 'visible' : 'hidden';
+    if (t < 1) setPage('');
+    else {
+      const m = range(out, CONFIG.morph) * (MORPH.length - 1), k = Math.min(MORPH.length - 2, Math.floor(m));
+      setPage(`rgb(${MORPH[k].map((c, n) => Math.round(lerp(c, MORPH[k + 1][n], m - k))).join(' ')})`);
+    }
     dark.style.transform = `scale(${sx.toFixed(4)},${sy.toFixed(4)})`;
     const ix = (W * (1 - sx)) / 2, iy = (H * (1 - sy)) / 2;
     lightWord.style.clipPath = `inset(${iy.toFixed(1)}px ${ix.toFixed(1)}px)`;
   }
 
   function renderFinal(p, out, time) {
-    const away = Math.pow(out, 1.25);
-    const tight = 1 - 0.2 * away; // pull in a little so the orbit stays in view
+    // Strictly linear with the vertical scroll, so the circles roll out with the section.
+    const turned = CONFIG.revolve * out;
     const c = range(p, CONFIG.core), ce = settle(c);
     const base = home.get(core);
     const cx = pointer.cx * 0.2 * c, cy = base.y * ce + pointer.cy * 0.2 * c;
@@ -209,17 +220,17 @@
     [[coral, 0, 0.5], [blush, 0.1, -0.35]].forEach(([el, delay, depth], i) => {
       const t = clamp((range(p, CONFIG.circles) - delay) / (1 - delay));
       const e = settle(t), h = home.get(el);
-      const angle = -CONFIG.orbit * (1 - e) + CONFIG.revolve * away, rad = (angle * Math.PI) / 180;
-      const dx = (h.x - base.x) * tight, dy = (h.y - base.y) * tight;
-      const breathe = Math.sin(time / 1700 + i * 2.2) * 5 * v * e;
+      const angle = -CONFIG.orbit * (1 - e) + turned, rad = (angle * Math.PI) / 180;
+      const dx = h.x - base.x, dy = h.y - base.y;
+      const breathe = Math.sin(time / 1700 + i * 2.2) * 5 * v * e * (1 - clamp(out * 6));
       place(el,
         cx + (dx * Math.cos(rad) - dy * Math.sin(rad)) * e + pointer.cx * depth * e,
         cy + (dx * Math.sin(rad) + dy * Math.cos(rad)) * e + pointer.cy * depth * e + breathe,
-        zoom(0.06, e) * tight, clamp(t * 6), angle + CONFIG.spin * away);
+        zoom(0.06, e), clamp(t * 6), angle);
     });
 
     const g = range(p, CONFIG.circles), ge = settle(g);
-    place(halo, home.get(halo).x * ge, home.get(halo).y * ge, zoom(0.15, ge), inOut(g));
+    place(halo, home.get(halo).x * ge, home.get(halo).y * ge, zoom(0.15, ge), inOut(g) * (1 - inOut(range(out, [0.45, 1]))));
 
     const t = range(p, CONFIG.title), te = settle(t), scale = zoom(0.05, te);
     place(title, 0, home.get(title).y * scale, scale, clamp(t * 4));
@@ -269,7 +280,7 @@
     }
     word.style.visibility = lightWord.style.visibility = spread >= 1 ? 'hidden' : 'visible';
 
-    renderDark(p);
+    renderDark(p, out);
     renderFinal(p, out, time);
   }
 
@@ -277,8 +288,9 @@
   let raf = 0, current = -1, last = 0;
   const target = () => Math.max(0, -section.getBoundingClientRect().top / H); // screens scrolled
   function draw(screens, time) {
-    const scene = section.offsetHeight / H - 1 - CONFIG.outro;
-    render(clamp(screens / scene), clamp((screens - scene) / (CONFIG.outro + 1)), time);
+    const scene = section.offsetHeight / H - 1; // screens the section stays pinned
+    // The exit uses the real scroll position, not the eased one: no scroll, no rotation.
+    render(clamp(screens / scene), clamp(target() - scene), time);
   }
   function tick(now) {
     const dt = Math.min(64, now - last || 16);
@@ -296,7 +308,11 @@
   const stop = () => { cancelAnimationFrame(raf); raf = 0; current = -1; };
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const watcher = new IntersectionObserver(([entry]) => (entry.isIntersecting ? start() : stop()));
+  const watcher = new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting) return start();
+    stop();
+    if (!reduced.matches) draw(target(), 0); // leave the page in its finished state
+  });
 
   function apply() {
     const live = !reduced.matches;
@@ -310,6 +326,7 @@
       watcher.disconnect();
       stop();
       lightWord.remove();
+      setPage('');
       for (const el of [illustration, framesEl, word, dark, ...final.children, ...letters.map(l => l.el)]) el?.removeAttribute('style');
     }
   }

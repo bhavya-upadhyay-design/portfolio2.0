@@ -7,6 +7,7 @@
   /* All positions are in screens of scroll: 0 = the section has just pinned,
      -1 = its top edge is at the bottom of the window. */
   const CONFIG = {
+    edges: [-0.12, 0.35],  // pink edges fade in
     rise: 0.26,            // how long a line of letters takes to rise
     grey: [0.24, 0.60],    // when a line turns grey, counted from it entering the window
     resize: [0.12, 0.62],  // "scalable" is stretched to full size
@@ -127,8 +128,10 @@
     const x = lerp(from.x, to.x, e) - PIVOT.x * v, y = lerp(from.y, to.y, e) - PIVOT.y * v;
     ribbon.style.transform = `translate(${x.toFixed(2)}px,${y.toFixed(2)}px) rotate(-11.26deg)`;
     // The pink edges cover the ribbon in the first frame and sit behind it in the second.
-    over.style.opacity = 1 - e;
-    under.style.opacity = e;
+    // They only fade in as the section settles, so no line shows between the sections.
+    const edges = inOut(range(s, CONFIG.edges));
+    over.style.opacity = (1 - e) * edges;
+    under.style.opacity = e * edges;
     years.style.transform = `translateY(${(-e * H).toFixed(2)}px)`;
     clients.style.transform = `translateY(${((1 - e) * H).toFixed(2)}px)`;
     years.style.visibility = e < 1 ? 'visible' : 'hidden';
